@@ -1,0 +1,15 @@
+PASS the Stack field is in the new window
+PASS asked 'is it a check box?' / 'a number field?': no (5.8.0 said yes to both)
+PASS ...read as a number field: refused, as Maya does (5.8.0 gave 0.0)
+PASS ...read as what it is: its text
+PASS Make controls' settings in the new window: Stack, Name, Centre prefix are text
+PASS ...the check boxes and numbers still read right
+  [info] 1 control(s): Check_ctrl
+PASS Make: the control gets its '_offset' group (5.8.0: 'float' object has no attribute 'split')
+PASS a bad value 5.8.0 saved is put back: Stack '_offset', Name and Centre prefix empty
+PASS ...any setting of the wrong kind gets its default (a size that isn't a number, a tick that isn't a tick)
+PASS ...the page is drawn from the repaired values
+PASS Stack with two groups: both, in order
+PASS only the value fields refuse another kind (a button, a layout: as before)
+PASS Test this release: Make controls in the new window - text read as text, a control and its group made
+13/13 passed
