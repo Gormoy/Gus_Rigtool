@@ -1,3 +1,27 @@
+Gus_Rigtool 5.8.0.1 - Make controls works again in the new window
+
+Gus: "I'm having this problem to create shapes" ('float' object has no attribute 'split'); "yes to all" to the fix.
+
+Fixed:
+- Controls > Make: clicking a shape stopped with an error. Make controls reads each of its fields by asking "a check
+  box? a number field? a text field?" in turn - and the new window said "yes" to the first question for every
+  field, so the Stack field ('_offset') was read as a number (0) and saved like that; Name and Centre prefix too.
+  Now a field asked as another kind says "no", as Maya does, so each is read as what it is.
+- Every Make controls setting keeps its kind: a text setting can't be saved as a number again, and a bad value
+  5.8.0 saved is put back by itself (Stack '_offset', Name and Centre prefix empty) - no need for the repair line.
+
+Test this release: the Controls tab part now also reads Make controls' fields in the new window and makes a real
+control on a joint (with its group).
+
+Only tested here with the fake Maya (and the real Qt window, off-screen).
+
+Decisions I made:
+- Only the fields a tool reads a value from (check box, number field, text field, option menu, radio buttons) refuse
+  another kind; buttons, layouts and the rest answer as before - nothing else could change.
+- A setting of the wrong kind gets its default (not a guess at what it meant).
+- The repair line I gave you isn't needed any more; the Legacy look isn't needed for Make controls either.
+- 5.8.1 (the new Animtool bar) is rebuilt next, on top of this.
+
 Gus_Rigtool 5.8.0 - Gus Animtool's groundwork: one list of tools, the new look in the Animtool, a lighter picker
 
 Plan approved ("yes"; the picker waits while playing - "as you suggest"; the 8 categories and colours - "yes").

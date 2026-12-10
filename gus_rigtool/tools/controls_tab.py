@@ -211,6 +211,28 @@ def settings():
         v = _val(ctl)
         if v is not None:
             s[key] = v
+    return _typed(s)
+
+
+def parse_stack(text):
+    """The group suffixes of the Stack field ('_offset, _sdk' -> ['_offset', '_sdk']); empty: ['_offset']."""
+    from gus_rigtool.tools.group_maker import parse_suffixes
+    return parse_suffixes(text if isinstance(text, str) else "") or ["_offset"]
+
+
+def _typed(s):
+    """5.8.0.1: every setting keeps the kind of its default - a text one (Stack, Name, Centre prefix) is never a
+    number. 5.8.0's new window saved Stack '_offset' as 0.0 (then Make stopped): such a value is put back."""
+    for key, default in DEFAULTS.items():
+        v = s.get(key, default)
+        if isinstance(default, str):
+            ok = isinstance(v, str)
+        elif isinstance(default, bool):
+            ok = isinstance(v, (bool, int)) and not isinstance(v, float)
+        else:
+            ok = isinstance(v, (int, float)) and not isinstance(v, bool)
+        if not ok:
+            s[key] = default
     return s
 
 
@@ -313,9 +335,8 @@ def make(*_):
         made = on_controls(ctrls, s)
     if targets:
         from gus_rigtool.core import make_controls as MC
-        from gus_rigtool.tools.group_maker import parse_suffixes
         out = MC.make(targets, shape=name, size=None if s["auto_size"] else s["size"], face="XYZ"[s["face"] - 1],
-                      stack=parse_suffixes(s["stack"]) or ["_offset"], drive=MC.DRIVE[s["drive"] - 1],
+                      stack=parse_stack(s["stack"]), drive=MC.DRIVE[s["drive"] - 1],
                       scale=s["scale"], hierarchy=s["hierarchy"], lock=s["lock"], tag=s["tag"],
                       side_colour=s["side_colour"], both_sides=s["both_sides"], size_factor=s["size_factor"],
                       front=s["front"], front_axis=s["front_axis"], pivot_on_shape=s["pivot_on_shape"])
@@ -697,7 +718,7 @@ def _edit_page(s):
 
 def build(prefix="p_controls_"):
     _P["p"] = prefix
-    s = utils.tool_settings(SETTINGS_KEY, DEFAULTS)
+    s = _typed(utils.tool_settings(SETTINGS_KEY, DEFAULTS))     # 5.8.0.1: a bad saved value put back
     utils.track_selection_order()
     cmds.paneLayout(N("Split"), configuration="vertical2", paneSize=[(1, 38, 100), (2, 62, 100)],
                     annotation="Drag the line to make the shape list wider or narrower.")

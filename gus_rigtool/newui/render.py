@@ -49,6 +49,10 @@ def _call(fn, *args):
 
 
 # --------------------------------------------------------------------------- a named control in the new window
+# the fields a tool reads a value from: asked as one of the others, a field says it isn't one (as Maya does)
+VALUE_KINDS = frozenset(("checkBox", "floatField", "intField", "textField", "optionMenu", "radioButtonGrp"))
+
+
 class Field(object):
     """One control of the page: answers query / edit like Maya, keeps its value for the tool's functions."""
 
@@ -68,6 +72,12 @@ class Field(object):
     def cmd(self, kind, args, k):
         if kind == "menuItem":
             return self.add_item(k)
+        if kind != self.kind and kind in VALUE_KINDS and self.kind in VALUE_KINDS:
+            # 5.8.0.1 (Gus: "I'm having this problem to create shapes"): asked as another kind of field ("is the Stack
+            # text field a check box?") - no, as Maya says; it said yes, and Make controls read '_offset' as 0
+            if k.get("exists") or k.get("ex"):
+                return False
+            raise RuntimeError("'%s' is a %s, not a %s." % (self.node.name, self.kind, kind))
         if k.get("exists") or k.get("ex"):
             return self.alive
         if k.get("query") or k.get("q"):

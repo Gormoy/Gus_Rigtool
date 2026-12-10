@@ -320,6 +320,26 @@ def controls_tab(rep):
     rep.expect("the old Shapes button opens the Controls tab on Edit shape",
                pc.tabLayout(CT.N("Pages"), exists=True) and CT.page() == 2)
     rep.add(INFO, "shapes in the list", str(len(CT._rows.get(CT._P["p"], []))))
+    st = CT.settings()                             # 5.8.0.1: in the new window the text fields read as text
+    rep.expect("Make controls: Stack, Name and Centre prefix read as text in the new window (5.8.0 read '_offset' "
+               "as 0 - Make stopped)", all(isinstance(st[k], str) for k in ("stack", "name", "centre_prefix")),
+               "%r, %r, %r" % (st["stack"], st["name"], st["centre_prefix"]))
+    j = cmds.createNode("joint", name="Check_make_jnt")
+    cmds.select(j, replace=True)
+    before = set(cmds.ls(type="transform", long=True) or [])
+    try:
+        pc.tabLayout(CT.N("Pages"), edit=True, selectTabIndex=1)
+    except Exception:
+        pass
+    try:
+        CT.make()
+        err = ""
+    except Exception as e:
+        err = "%s: %s" % (type(e).__name__, e)
+    new = [n for n in set(cmds.ls(type="transform", long=True) or []) - before]
+    rep.expect("...Make on a joint: a control and its group (%s)" % st["stack"], not err and
+               any(n.split("|")[-1].endswith(tuple(CT.parse_stack(st["stack"]))) for n in new), err or ", ".join(
+                   n.split("|")[-1] for n in new[:4]))
     _t, c = CM.new("Check_shape_ctrl", [shape_data.circle_curve(1.0)])
     own = curves.read_shape(c)
     cmds.select(c, replace=True)

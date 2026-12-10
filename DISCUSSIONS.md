@@ -347,3 +347,10 @@ the code; this file has what Gus said, decided and wants next.
   today's chosen buttons; which profile first; push 5.8.0.
 - 2026-11-28: Gus: 1 yes - today's chosen bar buttons become the profile "My bar"; 2 the bar opens with "My bar"
   the first time; 3 push 5.8.0 yes; 4 the 5.8.1 plan yes.
+- 2026-12-02: Gus asked for 5.8.0 again (the version before 5.8.1) - sent, packed from main.
+- 2026-12-10: New cloud session: the 5.8.1 work in progress (never pushed) was LOST - the shared bar, the new
+  Animtool bar, the load-loop fix; to be rebuilt from the conversation. Gus's bug in 5.8.0: Controls > Make stopped
+  ('float' object has no attribute 'split') - the new window answered "yes" to "is it a check box?" for every field,
+  so Stack '_offset' was read as 0.0 and saved. Repair line given (worked: "_offset '' ''"); Legacy look meanwhile.
+  Gus "yes to all": 1 make 5.8.0.1 now; 2 then rebuild 5.8.1 on top; 3 push each release branch to GitHub as soon
+  as it's committed (its own branch - main still only after his OK).
